@@ -1,6 +1,8 @@
 package golf
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"testing"
 )
 
@@ -171,5 +173,24 @@ func TestRouterWithOptionalEndingSlash(t *testing.T) {
 				assertStringEqual(t, expected, val)
 			}
 		}
+	}
+}
+
+func TestMissingRouteParameter(t *testing.T) {
+	app := New()
+	app.Get("/p/:page/", func(ctx *Context) {
+		ctx.Send("Page: " + ctx.Param("page"))
+	})
+
+	for _, path := range []string{"/p/42", "/p/42/"} {
+		res := httptest.NewRecorder()
+		app.ServeHTTP(res, makeTestHTTPRequest(nil, "GET", path))
+		assertStringEqual(t, "Page: 42", res.Body.String())
+	}
+
+	res := httptest.NewRecorder()
+	app.ServeHTTP(res, makeTestHTTPRequest(nil, "GET", "/p/"))
+	if res.Code != http.StatusNotFound {
+		t.Errorf("GET /p/ returned %d, want 404", res.Code)
 	}
 }
