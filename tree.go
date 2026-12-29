@@ -126,7 +126,7 @@ func (n *node) findRoute(urlPath string) (*node, error) {
 						return matched, nil
 					}
 				}
-			} else if matched.text == urlPath {
+			} else if matched.text == urlPath && matched.handler != nil {
 				return matched, nil
 			}
 		}
